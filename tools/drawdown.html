@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Portfolio Drawdown Simulator</title>
+  <link rel="stylesheet" href="../site.css">
+
+  <style>
+    /* Tool-specific only */
+    h1{ font-size:28px; }
+
+    .row {
+      display:grid;
+      grid-template-columns: 220px 1fr;
+      gap:10px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    input, select, button {
+      padding:10px;
+      font-size:14px;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      background:#fff;
+    }
+
+    button { font-weight:850; cursor:pointer; }
+
+    canvas {
+      width:100%;
+      height:360px;
+      border:1px solid #e5e7eb;
+      border-radius:16px;
+      margin-top:10px;
+    }
+
+    .results {
+      display:grid;
+      grid-template-columns: repeat(3,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .kv {
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:10px;
+      background:#fff;
+    }
+    .k { font-size:12px; color:#64748b; }
+    .v { font-size:16px; font-weight:950; }
+
+    @media (max-width: 900px){
+      .results{ grid-template-columns: 1fr; }
+      .row{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="topbar">
+      <div class="brand">MB Wealth Solutions</div>
+      <div class="nav">
+        <a class="btn" href="../index.html">Home</a>
+        <a class="btn active" href="./drawdown.html">Drawdowns</a>
+        <a class="btn" href="./retirement.html">Retirement</a>
+        <a class="btn" href="./credit-cards.html">Credit Cards</a>
+      </div>
+    </div>
+
+    <h1>Portfolio Drawdown Simulator</h1>
+    <div class="muted">
+      Stress-test portfolio allocations during major historical drawdowns.
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label>Scenario</label>
+        <select id="scenario">
+          <option value="dotcom">2000–2002 (Dot-com bust)</option>
+          <option value="gfc">2007–2009 (Financial Crisis)</option>
+          <option value="covid">Feb–Mar 2020 (COVID crash)</option>
+        </select>
+      </div>
+
+      <div class="row"><label>S&P 500 %</label><input id="wSPX" type="number" value="60"/></div>
+      <div class="row"><label>Nasdaq %</label><input id="wNDX" type="number" value="20"/></div>
+      <div class="row"><label>Bonds %</label><input id="wBOND" type="number" value="15"/></div>
+      <div class="row"><label>Cash %</label><input id="wCASH" type="number" value="5"/></div>
+
+      <button class="btn primary" onclick="run()">Run backtest</button>
+    </div>
+
+    <div class="card">
+      <div class="results">
+        <div class="kv"><div class="k">Portfolio max drawdown</div><div class="v" id="outDD">—</div></div>
+        <div class="kv"><div class="k">Worst asset</div><div class="v" id="outWorst">—</div></div>
+        <div class="kv"><div class="k">Best asset</div><div class="v" id="outBest">—</div></div>
+      </div>
+
+      <canvas id="chart" width="1100" height="400"></canvas>
+    </div>
+
+  </div>
+
+<script>
+/* --- simplified built-in return data (demo) --- */
+const DATA = {
+  dotcom: { spx:-0.45, ndx:-0.78, bond:0.25 },
+  gfc:    { spx:-0.57, ndx:-0.52, bond:0.20 },
+  covid:  { spx:-0.34, ndx:-0.30, bond:0.08 }
+};
+
+function run(){
+  const s = document.getElementById("scenario").value;
+
+  let wSPX = +wSPXEl().value;
+  let wNDX = +wNDXEl().value;
+  let wBOND = +wBONDEl().value;
+  let wCASH = +wCASHEl().value;
+
+  const sum = wSPX+wNDX+wBOND+wCASH || 1;
+  wSPX/=sum; wNDX/=sum; wBOND/=sum; wCASH/=sum;
+
+  const d = DATA[s];
+  const portDD = wSPX*d.spx + wNDX*d.ndx + wBOND*d.bond + wCASH*0;
+
+  document.getElementById("outDD").textContent = (portDD*100).toFixed(1) + "%";
+
+  const assets = [
+    ["S&P 500", d.spx],
+    ["Nasdaq", d.ndx],
+    ["Bonds", d.bond],
+    ["Cash", 0]
+  ];
+
+  assets.sort((a,b)=>a[1]-b[1]);
+  document.getElementById("outWorst").textContent = assets[0][0];
+  document.getElementById("outBest").textContent = assets[assets.length-1][0];
+
+  drawChart(d);
+}
+
+function drawChart(d){
+  const ctx = document.getElementById("chart").getContext("2d");
+  ctx.clearRect(0,0,1100,400);
+
+  const vals = [ 1+d.spx, 1+d.ndx, 1+d.bond, 1 ];
+  const labels = ["SPX","NDX","Bonds","Cash"];
+  const barW = 180;
+
+  vals.forEach((v,i)=>{
+    const h = v*200;
+    ctx.fillStyle="#94a3b8";
+    ctx.fillRect(100+i*barW,300-h,80,h);
+    ctx.fillStyle="#0f172a";
+    ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial";
+    ctx.fillText(labels[i],100+i*barW,330);
+  });
+}
+
+const wSPXEl = ()=>document.getElementById("wSPX");
+const wNDXEl = ()=>document.getElementById("wNDX");
+const wBONDEl = ()=>document.getElementById("wBOND");
+const wCASHEl = ()=>document.getElementById("wCASH");
+</script>
+
+</body>
+</html>

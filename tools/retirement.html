@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Retirement Runway Calculator</title>
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    /* Tool-specific styling only */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    label { font-weight: 600; }
+    input {
+      padding: 10px;
+      font-size: 14px;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      background:#fff;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      background:#fff;
+    }
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="topbar">
+      <div class="brand">MB Wealth Solutions</div>
+      <div class="nav">
+        <a class="btn" href="../index.html">Home</a>
+        <a class="btn" href="./drawdown.html">Drawdowns</a>
+        <a class="btn active" href="./retirement.html">Retirement</a>
+        <a class="btn" href="./credit-cards.html">Credit Cards</a>
+      </div>
+    </div>
+
+    <h1>Retirement Runway Calculator</h1>
+    <div class="muted">
+      Assumes constant real (after-inflation) return and constant after-tax spending.
+      Withdrawals are grossed up for taxes.
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label for="expenses">Yearly expenses (after tax, $)</label>
+        <input id="expenses" type="number" value="300000"/>
+      </div>
+
+      <div class="row">
+        <label for="money">Current money ($)</label>
+        <input id="money" type="number" value="7000000"/>
+      </div>
+
+      <div class="row">
+        <label for="returnRate">Expected real return (% / year)</label>
+        <input id="returnRate" type="number" value="4"/>
+      </div>
+
+      <div class="row">
+        <label for="taxRate">Effective tax rate (%)</label>
+        <input id="taxRate" type="number" value="30"/>
+      </div>
+
+      <div class="row">
+        <label for="age">Current age</label>
+        <input id="age" type="number" value="40"/>
+      </div>
+
+      <button onclick="calculate()">Calculate</button>
+      <div id="output" class="result" style="display:none;"></div>
+    </div>
+
+  </div>
+
+<script>
+function calculate() {
+  const expenses = Number(document.getElementById("expenses").value);
+  const money = Number(document.getElementById("money").value);
+  const returnRate = Number(document.getElementById("returnRate").value) / 100;
+  const taxRate = Number(document.getElementById("taxRate").value) / 100;
+  const age = Number(document.getElementById("age").value);
+
+  if (expenses < 0 || money < 0 || returnRate < -1 || taxRate < 0 || taxRate >= 1 || age < 0) {
+    alert("Please enter valid inputs (tax rate must be between 0 and 99).");
+    return;
+  }
+
+  let portfolio = money;
+  let years = 0;
+  const grossSpending = expenses / (1 - taxRate);
+
+  while (portfolio > 0 && years < 120) {
+    portfolio = portfolio * (1 + returnRate) - grossSpending;
+    years++;
+  }
+
+  const output = document.getElementById("output");
+  output.style.display = "block";
+
+  if (portfolio <= 0) {
+    output.innerHTML = `
+      <b>Your money lasts approximately:</b><br/>
+      ${years} years (until age ${age + years})
+    `;
+  } else {
+    output.innerHTML = `
+      <b>Your portfolio does not run out</b><br/>
+      (within a 120-year simulation)
+    `;
+  }
+}
+</script>
+
+</body>
+</html>

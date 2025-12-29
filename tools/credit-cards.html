@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Credit Card Recommender</title>
+  <link rel="stylesheet" href="../site.css">
+
+  <style>
+    /* Tool-specific only */
+    h1{ font-size:28px; }
+    .muted2 { color:#64748b; font-size:12px; line-height:1.35; margin-bottom:12px; }
+
+    .controls {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+    th, td {
+      border-bottom:1px solid #eee;
+      padding:10px;
+      text-align:left;
+      vertical-align:top;
+    }
+    th {
+      font-size:12px;
+      color:#555;
+      background:#fff;
+      position:sticky;
+      top:0;
+      z-index:2;
+    }
+    td:first-child, th:first-child {
+      position:sticky;
+      left:0;
+      background:#fff;
+      z-index:1;
+      font-weight:700;
+    }
+
+    .bestCell { background:#eaffea; }
+
+    .matrixWrap {
+      overflow:auto;
+      border:1px solid #eee;
+      border-radius:14px;
+    }
+
+    .pill {
+      display:inline-block;
+      padding:2px 8px;
+      border:1px solid #ddd;
+      border-radius:999px;
+      font-size:12px;
+      background:#f7f7f7;
+    }
+
+    /* make buttons match site.css */
+    button.btn { cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="topbar">
+      <div class="brand">MB Wealth Solutions</div>
+      <div class="nav">
+        <a class="btn" href="../index.html">Home</a>
+        <a class="btn" href="./drawdown.html">Drawdowns</a>
+        <a class="btn" href="./retirement.html">Retirement</a>
+        <a class="btn active" href="./credit-cards.html">Credit Cards</a>
+      </div>
+    </div>
+
+    <h1>Credit Card Recommender</h1>
+    <div class="muted">
+      Select your cards to see the best <b>points per $</b> by spending category.
+    </div>
+    <div class="muted2">
+      Simplification: cash back % and points are treated as equal units (5% = 5 points).
+      Portal-only bonuses and fine print are intentionally ignored for clarity.
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Your cards</h3>
+      <div class="controls">
+        <div id="cards"></div>
+        <button class="btn" id="selectAll">Select all</button>
+        <button class="btn" id="selectNone">Select none</button>
+        <button class="btn primary" id="run">Generate matrix</button>
+        <span class="pill" id="status">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Full matrix</h3>
+      <div id="out" class="muted2">Select cards and click “Generate matrix”.</div>
+    </div>
+
+  </div>
+
+<script>
+const CATEGORIES = [
+  "Restaurants","Groceries","Whole foods","Amazon","Instacart",
+  "Flights via airline website","Hotels","Uber","Lyft","Airbnb"
+];
+
+const CARDS = [
+  { id:"amex_plat", name:"Amex Platinum", base:1,
+    mult:{ "Flights via airline website":5, "Hotels":5 } },
+
+  { id:"amex_gold", name:"Amex Gold", base:1,
+    mult:{ "Restaurants":4, "Groceries":4, "Flights via airline website":3, "Hotels":2 } },
+
+  { id:"csr", name:"Chase Sapphire Reserve", base:1,
+    mult:{ "Restaurants":3, "Flights via airline website":4, "Hotels":4 } },
+
+  { id:"csp", name:"Chase Sapphire Preferred", base:1,
+    mult:{ "Restaurants":3, "Flights via airline website":2, "Hotels":2,
+           "Airbnb":2, "Uber":2, "Lyft":2 } },
+
+  { id:"bilt", name:"Bilt Mastercard", base:1,
+    mult:{ "Restaurants":3, "Flights via airline website":2, "Hotels":2,
+           "Airbnb":2, "Lyft":5 } },
+
+  { id:"prime", name:"Prime Visa (Amazon)", base:1,
+    mult:{ "Amazon":5, "Whole foods":5, "Restaurants":2, "Uber":2, "Lyft":2 } },
+
+  { id:"venturex", name:"Capital One Venture X", base:2,
+    mult:{ "Flights via airline website":2, "Hotels":2 } },
+
+  { id:"citi", name:"Citi Strata Premier", base:1,
+    mult:{ "Restaurants":3, "Groceries":3,
+           "Flights via airline website":3, "Hotels":3 } },
+
+  { id:"wf", name:"Wells Fargo Autograph", base:1,
+    mult:{ "Restaurants":3, "Flights via airline website":3, "Hotels":3,
+           "Airbnb":3, "Uber":3, "Lyft":3 } }
+];
+
+function pts(card, cat){
+  return (card.mult && card.mult[cat] != null) ? card.mult[cat] : card.base;
+}
+
+function renderPicker(){
+  document.getElementById("cards").innerHTML = CARDS.map(c => `
+    <label style="display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;">
+      <input type="checkbox" value="${c.id}" checked />
+      ${c.name}
+    </label>
+  `).join("");
+  updateStatus();
+}
+
+function selectedCards(){
+  const ids = [...document.querySelectorAll("#cards input:checked")].map(x => x.value);
+  return CARDS.filter(c => ids.includes(c.id));
+}
+
+function updateStatus(){
+  document.getElementById("status").textContent =
+    `${selectedCards().length} card(s) selected`;
+}
+
+function buildMatrix(cards){
+  return CATEGORIES.map(cat => {
+    const vals = cards.map(c => ({ name:c.name, pts:pts(c,cat) }));
+    const max = Math.max(...vals.map(v => v.pts));
+    return { cat, vals, max };
+  });
+}
+
+function renderMatrix(cards, rows){
+  if (!cards.length) {
+    document.getElementById("out").innerHTML = "No cards selected.";
+    return;
+  }
+
+  const head = `
+    <thead>
+      <tr>
+        <th>Category</th>
+        ${cards.map(c => `<th>${c.name}</th>`).join("")}
+      </tr>
+    </thead>`;
+
+  const body = `
+    <tbody>
+      ${rows.map(r => `
+        <tr>
+          <td>${r.cat}</td>
+          ${r.vals.map(v =>
+            `<td class="${v.pts===r.max?'bestCell':''}">${v.pts}x</td>`
+          ).join("")}
+        </tr>
+      `).join("")}
+    </tbody>`;
+
+  document.getElementById("out").innerHTML =
+    `<div class="matrixWrap"><table>${head}${body}</table></div>`;
+}
+
+renderPicker();
+
+document.getElementById("run").onclick = () => {
+  const cards = selectedCards();
+  updateStatus();
+  renderMatrix(cards, buildMatrix(cards));
+};
+document.getElementById("selectAll").onclick = () => {
+  document.querySelectorAll("#cards input").forEach(cb => cb.checked = true);
+  updateStatus();
+};
+document.getElementById("selectNone").onclick = () => {
+  document.querySelectorAll("#cards input").forEach(cb => cb.checked = false);
+  updateStatus();
+};
+</script>
+
+</body>
+</html>

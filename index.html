@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MB Wealth Solutions</title>
+  <meta name="description" content="MB Wealth Solutions — practical finance tools for long-term wealth decisions." />
+  <link rel="stylesheet" href="./site.css">
+  <style>
+    /* Homepage-only styling (kept minimal) */
+    .hero{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px){ .hero{ grid-template-columns:1fr; } }
+
+    .sub{ margin-top: 10px; color:#475569; line-height:1.55; font-size: 15px; }
+
+    .tools{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px){ .tools{ grid-template-columns:1fr; } }
+
+    .tool{
+      border:1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .tool:hover{ border-color:#cbd5e1; transform: translateY(-1px); }
+    .tool{ transition: transform .12s ease, border-color .12s ease; }
+    .toolTitle{ margin:0; font-weight: 950; }
+    .toolDesc{ margin:8px 0 0 0; color:#475569; line-height:1.45; font-size: 13px; }
+
+    .chartBox{ padding: 10px 12px; }
+    svg{ width: 100%; height: auto; display:block; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="topbar">
+      <div class="brand">MB Wealth Solutions</div>
+      <div class="nav">
+        <a class="btn active" href="./index.html">Home</a>
+        <a class="btn" href="./tools/drawdown.html">Drawdowns</a>
+        <a class="btn" href="./tools/retirement.html">Retirement</a>
+        <a class="btn" href="./tools/credit-cards.html">Credit Cards</a>
+        <a class="btn primary" href="#tools">Open tools</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card">
+        <h1>Practical tools for long-term wealth decisions.</h1>
+        <div class="sub">
+          MB Wealth Solutions is a small toolkit built by a finance professional with deep experience in markets and risk.
+          The goal is to help individuals and families make better decisions over time — by stress-testing assumptions and keeping things simple.
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn primary" href="./tools/drawdown.html">Start with Drawdowns →</a>
+          <a class="btn" href="./tools/retirement.html">Retirement runway</a>
+          <a class="btn" href="./tools/credit-cards.html">Credit card optimizer</a>
+        </div>
+      </div>
+
+      <div class="card chartBox" aria-label="Stylized chart">
+        <div style="font-weight:900; margin-bottom:8px;">Stress-test first</div>
+        <svg viewBox="0 0 420 220" role="img" aria-label="Stylized market chart">
+          <rect x="0" y="0" width="420" height="220" rx="14" fill="#f8fafc" stroke="#e5e7eb"/>
+          <g stroke="#e5e7eb" stroke-width="1">
+            <path d="M40 40 H390"/><path d="M40 85 H390"/><path d="M40 130 H390"/><path d="M40 175 H390"/>
+            <path d="M40 30 V190"/><path d="M120 30 V190"/><path d="M200 30 V190"/><path d="M280 30 V190"/><path d="M360 30 V190"/>
+          </g>
+          <path d="M40 160 C 90 150, 110 95, 150 110 C 200 130, 220 70, 260 88 C 305 110, 330 58, 390 66"
+                fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="390" cy="66" r="4" fill="#334155"/>
+          <g fill="#64748b" font-size="11" font-weight="700">
+            <text x="40" y="205">2000</text>
+            <text x="200" y="205">2008</text>
+            <text x="320" y="205">2020</text>
+          </g>
+        </svg>
+        <div style="margin-top:8px; color:#64748b; font-size:12px; line-height:1.35;">
+          Use the tools below to see how allocations behave when markets get ugly.
+        </div>
+      </div>
+    </div>
+
+    <div id="tools" style="margin-top:18px; font-weight:950; color:#334155;">Tools</div>
+
+    <div class="tools">
+      <a class="tool" href="./tools/drawdown.html">
+        <p class="toolTitle">Portfolio Drawdown Simulator</p>
+        <p class="toolDesc">Test allocations through 2000 / 2008 / 2020 and compare assets + cash.</p>
+      </a>
+
+      <a class="tool" href="./tools/retirement.html">
+        <p class="toolTitle">Retirement Runway</p>
+        <p class="toolDesc">How long your money lasts under spending, returns, and taxes.</p>
+      </a>
+
+      <a class="tool" href="./tools/credit-cards.html">
+        <p class="toolTitle">Credit Card Recommender</p>
+        <p class="toolDesc">Full matrix: best points-per-$ card by category across your wallet.</p>
+      </a>
+    </div>
+
+    <div class="footer">
+      Educational only — not personalized investment, tax, or legal advice.
+    </div>
+
+  </div>
+</body>
+</html>
