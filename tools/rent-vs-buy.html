@@ -1,0 +1,235 @@
+<!-- File 1: tools/rent-vs-buy.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Rent vs Buy (Andy Model)</title>
+
+  <!-- Keep if you have a shared stylesheet -->
+  <link rel="stylesheet" href="../site.css"/>
+
+  <!-- Tool-specific styles -->
+  <link rel="stylesheet" href="./rent-vs-buy.css"/>
+</head>
+
+<body>
+  <div class="rvb-wrap">
+    <header class="rvb-header">
+      <div>
+        <h1>Rent vs Buy — “Andy” Model</h1>
+        <p class="rvb-sub">
+          Built for abundant-capital decisions:
+          <span class="rvb-mono">Panel A</span> compares non-recoverable owning costs vs <b>rent + private school</b>,
+          <span class="rvb-mono">Panel B</span> compares buy IRR vs opportunity cost.
+        </p>
+      </div>
+
+      <div class="rvb-actions">
+        <button id="btnDemo" type="button">Load demo numbers</button>
+        <button id="btnReset" type="button">Reset</button>
+        <button id="btnCopy" type="button">Copy shareable JSON</button>
+      </div>
+    </header>
+
+    <main class="rvb-grid">
+      <!-- INPUTS -->
+      <section class="rvb-card">
+        <h2>Inputs</h2>
+
+        <div class="rvb-section">
+          <h3>Property & Financing</h3>
+
+          <div class="rvb-row">
+            <label for="price">Purchase price ($)</label>
+            <input id="price" type="number" step="1000" value="2000000"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="downPct">Down payment (%)</label>
+            <input id="downPct" type="number" step="0.1" value="25"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="rate">Mortgage rate (APR %)</label>
+            <input id="rate" type="number" step="0.01" value="6.50"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="term">Mortgage term (years)</label>
+            <input id="term" type="number" step="1" value="30"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="closePct">Closing costs (% of price)</label>
+            <input id="closePct" type="number" step="0.1" value="3.0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="taxPct">Property tax (% of price / year)</label>
+            <input id="taxPct" type="number" step="0.01" value="2.3"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="hoa">HOA / common charges (monthly $)</label>
+            <input id="hoa" type="number" step="10" value="300"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="ins">Homeowner’s insurance (annual $)</label>
+            <input id="ins" type="number" step="50" value="3000"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="maintPct">Maintenance (% of price / year)</label>
+            <input id="maintPct" type="number" step="0.01" value="1.0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="car"><b>Car cost (monthly $)</b> (buy-side only)</label>
+            <input id="car" type="number" step="10" value="700"/>
+          </div>
+        </div>
+
+        <div class="rvb-section">
+          <h3>Rent</h3>
+
+          <div class="rvb-row">
+            <label for="rent">Monthly rent ($)</label>
+            <input id="rent" type="number" step="25" value="7000"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="rentGrow">Rent growth (% / year) <span class="rvb-note">(kept for future extension)</span></label>
+            <input id="rentGrow" type="number" step="0.1" value="4.0"/>
+          </div>
+        </div>
+
+        <div class="rvb-section">
+          <h3>Market / Horizon</h3>
+
+          <div class="rvb-row">
+            <label for="app">Home appreciation (% / year)</label>
+            <input id="app" type="number" step="0.1" value="3.0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="opp">Opportunity cost (after-tax % / year)</label>
+            <input id="opp" type="number" step="0.1" value="5.0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="salePct">Sale costs (% of sale price)</label>
+            <input id="salePct" type="number" step="0.1" value="7.0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="hold">Holding period (years)</label>
+            <input id="hold" type="number" step="1" value="7"/>
+          </div>
+        </div>
+
+        <div class="rvb-section">
+          <h3>Private School (counts only against renting in Panel A)</h3>
+
+          <div class="rvb-row">
+            <label for="tuition">Annual tuition per child ($)</label>
+            <input id="tuition" type="number" step="100" value="0"/>
+          </div>
+
+          <div class="rvb-row">
+            <label for="kids"># of children</label>
+            <input id="kids" type="number" step="1" value="1"/>
+          </div>
+
+          <p class="rvb-hint">
+            If you input tuition, Panel A compares: <span class="rvb-mono">own non-recoverable</span> vs
+            <span class="rvb-mono">rent + tuition</span>.
+          </p>
+        </div>
+
+        <p class="rvb-foot">
+          <span class="rvb-mono">Note:</span> Panel A uses only non-recoverable owning costs (no principal). Panel B computes a simple buy IRR.
+        </p>
+      </section>
+
+      <!-- OUTPUTS -->
+      <section class="rvb-card">
+        <h2>Outputs & Verdicts</h2>
+
+        <div class="rvb-kpis">
+          <div class="rvb-pill">
+            <div class="rvb-pill-title">Monthly non-recoverable owning cost</div>
+            <div class="rvb-pill-value" id="kNonRec">$0</div>
+            <div class="rvb-pill-sub">Interest + taxes + insurance + maintenance + HOA + car</div>
+          </div>
+
+          <div class="rvb-pill">
+            <div class="rvb-pill-title">Monthly rent + private school (annualized)</div>
+            <div class="rvb-pill-value" id="kRentSchool">$0</div>
+            <div class="rvb-pill-sub">Rent + (tuition × kids) / 12</div>
+          </div>
+
+          <div class="rvb-pill">
+            <div class="rvb-pill-title">Buy IRR (holding period)</div>
+            <div class="rvb-pill-value" id="kIRR">—</div>
+            <div class="rvb-pill-sub">Compared to opportunity cost</div>
+          </div>
+        </div>
+
+        <div class="rvb-verdict">
+          <div>
+            <div class="rvb-verdict-title">Panel A — Consumption Test</div>
+            <div class="rvb-note">Non-recoverable owning cost vs <b>rent + private school</b></div>
+          </div>
+          <div class="rvb-badge rvb-neutral" id="badgeA">NEUTRAL</div>
+        </div>
+
+        <table class="rvb-table">
+          <tr><td>Annual non-recoverable owning cost</td><td id="aNonRec" class="rvb-mono">$0</td></tr>
+          <tr><td>Annual rent + school (year 1)</td><td id="aRentSchool" class="rvb-mono">$0</td></tr>
+          <tr><td>Delta (own non-rec − rent+school)</td><td id="aDelta" class="rvb-mono">$0</td></tr>
+          <tr><td>Delta as % of rent+school</td><td id="aDeltaPct" class="rvb-mono">0%</td></tr>
+        </table>
+
+        <div class="rvb-verdict">
+          <div>
+            <div class="rvb-verdict-title">Panel B — Capital Deployment Test</div>
+            <div class="rvb-note">Buy IRR vs opportunity cost hurdle</div>
+          </div>
+          <div class="rvb-badge rvb-neutral" id="badgeB">—</div>
+        </div>
+
+        <table class="rvb-table">
+          <tr><td>Initial cash outlay (down + closing)</td><td id="bInit" class="rvb-mono">$0</td></tr>
+          <tr><td>Exit home value</td><td id="bHomeExit" class="rvb-mono">$0</td></tr>
+          <tr><td>Exit loan balance</td><td id="bLoanExit" class="rvb-mono">$0</td></tr>
+          <tr><td>Net sale proceeds</td><td id="bNet" class="rvb-mono">$0</td></tr>
+          <tr><td>Opportunity cost hurdle</td><td id="bOpp" class="rvb-mono">0%</td></tr>
+        </table>
+
+        <div class="rvb-divider"></div>
+
+        <div class="rvb-verdict rvb-final">
+          <div>
+            <div class="rvb-verdict-title">Final Dashboard Recommendation</div>
+            <div class="rvb-note">Combines Panel A + Panel B</div>
+          </div>
+          <div class="rvb-badge rvb-neutral" id="badgeFinal">TIE</div>
+        </div>
+
+<div class="rvb-note" id="wealthDeltaLine">
+  Total wealth delta (Buy − Rent): —
+</div>
+
+
+        <p class="rvb-foot">
+          If you want a next version: we can let tuition apply only for selected years, or model “public school option value.”
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./rent-vs-buy.js"></script>
+</body>
+</html>
