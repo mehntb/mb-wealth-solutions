@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mortgage Prepay vs Invest</title>
+  <link rel="stylesheet" href="../site.css">
+
+  <style>
+    /* Tool-specific only (keeps global look consistent) */
+    h1{ font-size:28px; }
+    .muted2{ color:#64748b; font-size:12px; line-height:1.45; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 240px 1fr;
+      gap:12px;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    @media (max-width: 900px){
+      .row{ grid-template-columns:1fr; align-items:start; }
+    }
+
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      font-size:14px;
+      background:#fff;
+    }
+
+    .infoBtn{
+      width:20px; height:20px;
+      border-radius:999px;
+      border:1px solid #cbd5e1;
+      background:#fff;
+      font-weight:950;
+      font-size:12px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      margin-left:8px;
+    }
+    .taxKey{
+      display:none;
+      margin-top:10px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid #e5e7eb;
+      background:#f8fafc;
+    }
+
+    .results{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width: 900px){ .results{ grid-template-columns:1fr; } }
+
+    .kv{
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+    }
+    .k{ font-size:12px; color:#64748b; font-weight:800; }
+    .v{ font-size:18px; font-weight:950; margin-top:6px; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- Shared nav (tool version) -->
+    <div class="topbar">
+      <div class="brand">MB Wealth Solutions</div>
+      <div class="nav">
+        <a class="btn" href="../index.html">Home</a>
+        <a class="btn" href="./drawdown.html">Drawdowns</a>
+        <a class="btn" href="./retirement.html">Retirement</a>
+        <a class="btn" href="./credit-cards.html">Credit Cards</a>
+        <a class="btn active" href="./mortgage.html">Mortgage</a>
+      </div>
+    </div>
+
+    <h1>Mortgage Prepay vs Invest</h1>
+    <div class="muted">
+      Compare the <b>after-tax “yield”</b> of paying down your mortgage vs the <b>after-tax expected return</b> of investing.
+    </div>
+    <div class="muted2">
+      Simplification: ignores caps/phase-outs/AMT and assumes deductions reduce taxable income at your marginal rate.
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Inputs</h3>
+
+      <div class="row">
+        <label for="mortRate">Mortgage rate (APR %)</label>
+        <input id="mortRate" type="number" step="0.01" value="6.50">
+      </div>
+
+      <div class="row">
+        <label for="margTax">
+          Marginal tax rate (%) 
+          <button class="infoBtn" id="taxInfo" type="button" aria-label="Tax rate help">i</button>
+        </label>
+        <input id="margTax" type="number" step="0.1" value="0">
+      </div>
+
+      <div id="taxKey" class="taxKey muted2">
+        Mortgage interest is deductible on your <b>federal</b> return only if you <b>itemize</b>—so start with your
+        <b>marginal federal rate</b>. Add <b>state</b> only if your state also gives a mortgage-interest deduction
+        (varies; e.g., NY generally follows an itemized framework, NJ typically does not). Local treatment varies—if unsure,
+        leave it out and treat this as federal-only. If you don’t itemize, set this to <b>0</b>.
+      </div>
+
+      <div class="row">
+        <label for="invReturn">Expected investment return (%/yr)</label>
+        <input id="invReturn" type="number" step="0.1" value="7.0">
+      </div>
+
+      <div class="row">
+        <label for="invTax">Tax on investment return (%)</label>
+        <input id="invTax" type="number" step="0.1" value="20">
+      </div>
+
+      <button class="btn primary" id="run" type="button">Compare</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Results</h3>
+
+      <div class="results">
+        <div class="kv">
+          <div class="k">After-tax mortgage “yield”</div>
+          <div class="v" id="outMort">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">After-tax expected invest return</div>
+          <div class="v" id="outInv">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">Suggestion</div>
+          <div class="v" id="outRec">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+function pct(x){ return (x*100).toFixed(2) + "%"; }
+
+function compare(){
+  const mortRate = Number(document.getElementById("mortRate").value) / 100;
+  const margTax  = Math.max(0, Number(document.getElementById("margTax").value)) / 100;
+  const invRet   = Number(document.getElementById("invReturn").value) / 100;
+  const invTax   = Math.max(0, Number(document.getElementById("invTax").value)) / 100;
+
+  if (!isFinite(mortRate) || mortRate < 0 || mortRate > 1) return alert("Mortgage rate looks invalid.");
+  if (!isFinite(margTax)  || margTax  < 0 || margTax  > 0.7) return alert("Marginal tax rate looks invalid.");
+  if (!isFinite(invRet)   || invRet   < -1 || invRet  > 1) return alert("Investment return looks invalid.");
+  if (!isFinite(invTax)   || invTax   < 0 || invTax   > 0.7) return alert("Investment tax rate looks invalid.");
+
+  // “Yield” from prepaying = after-tax mortgage rate (if you’re actually getting a deduction)
+  const mortAfterTax = mortRate * (1 - margTax);
+
+  // After-tax invest return
+  const invAfterTax = invRet * (1 - invTax);
+
+  document.getElementById("outMort").textContent = pct(mortAfterTax);
+  document.getElementById("outInv").textContent  = pct(invAfterTax);
+
+  const rec = document.getElementById("outRec");
+  rec.textContent = (invAfterTax >= mortAfterTax) ? "Invest" : "Prepay";
+}
+
+document.getElementById("run").addEventListener("click", compare);
+
+document.getElementById("taxInfo").addEventListener("click", () => {
+  const box = document.getElementById("taxKey");
+  box.style.display = (box.style.display === "block") ? "none" : "block";
+});
+
+// optional: run once on load
+compare();
+</script>
+</body>
+</html>
